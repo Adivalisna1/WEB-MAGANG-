@@ -11,7 +11,7 @@ echo.
 netstat -ano | findstr ":3306 " | findstr "LISTENING" >nul 2>&1
 if %errorlevel% neq 0 (
     echo ==============================================================================
-    echo   [ERROR] MYSQL LARAGON BELUM MENYALA (PORT 3306 TIDAK AKTIF)!
+    echo   [ERROR] MYSQL LARAGON BELUM MENYALA - PORT 3306 TIDAK AKTIF!
     echo ==============================================================================
     echo.
     echo   Silakan buka aplikasi Laragon terlebih dahulu, klik tombol "Start All",
