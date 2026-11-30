@@ -19,7 +19,7 @@ db_config = {
     "user": "root" if is_laragon else os.getenv("MYSQL_USER", "laporan_user"),
     "password": "" if is_laragon else os.getenv("MYSQL_PASSWORD", ""),
     "pool_name": "mypool",
-    "pool_size": 5
+    "pool_size": 15
 }
 
 # Create connection pool

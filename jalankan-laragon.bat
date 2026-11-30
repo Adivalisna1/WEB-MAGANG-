@@ -127,23 +127,31 @@ popd
 echo   [OK] Database 'web_laporan' siap digunakan.
 echo.
 
-:: 5. Cek Node Modules Frontend
+:: 5. Cek Node Modules & Build Production Frontend (biar ngebut seperti Docker, tidak compile ulang tiap buka halaman)
 echo [5/6] Mengecek kesiapan Frontend Next.js...
-if exist "frontend\node_modules" goto FRONTEND_READY
+if exist "frontend\node_modules" goto CHECK_FRONTEND_BUILD
 echo   [*] Menginstall package frontend via npm install...
 pushd "%~dp0frontend"
 call npm install
 popd
 
+:CHECK_FRONTEND_BUILD
+if exist "frontend\.next\BUILD_ID" goto FRONTEND_READY
+echo   [*] Mem-build Frontend Next.js mode production [1x saja, biar web ngebut]...
+pushd "%~dp0frontend"
+set "NEXT_TELEMETRY_DISABLED=1"
+call npm run build
+popd
+
 :FRONTEND_READY
-echo   [OK] Frontend siap dijalankan.
+echo   [OK] Frontend siap dijalankan [Mode Production].
 echo.
 
 :: 6. Menjalankan Backend (Port 5000) & Frontend (Port 3000)
 echo [6/6] Menyalakan Server Backend FastAPI dan Frontend Next.js...
-start "SIP Backend - FastAPI Laragon" /D "%~dp0backend_py" cmd /k "set LARAGON_MODE=1&& "%PY_CMD%" -m uvicorn main:app --host 0.0.0.0 --port 5000 --reload"
+start "SIP Backend - FastAPI Laragon" /D "%~dp0backend_py" cmd /k "set LARAGON_MODE=1&& "%PY_CMD%" -m uvicorn main:app --host 0.0.0.0 --port 5000"
 timeout /t 3 /nobreak >nul
-start "SIP Frontend - Next.js Laragon" /D "%~dp0frontend" cmd /k "npm run dev"
+start "SIP Frontend - Next.js Laragon" /D "%~dp0frontend" cmd /k "set NEXT_TELEMETRY_DISABLED=1&& npm run start"
 
 echo.
 echo ========================================================
