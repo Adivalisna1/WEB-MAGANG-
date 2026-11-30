@@ -69,12 +69,19 @@ if defined LARAGON_MYSQL_BIN (
     "%LARAGON_MYSQL_BIN%\mysql.exe" -h 127.0.0.1 -P 3306 -u root -e "CREATE DATABASE IF NOT EXISTS web_laporan CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci; CREATE USER IF NOT EXISTS 'laporan_user'@'localhost' IDENTIFIED BY '#user223'; CREATE USER IF NOT EXISTS 'laporan_user'@'127.0.0.1' IDENTIFIED BY '#user223'; GRANT ALL PRIVILEGES ON web_laporan.* TO 'laporan_user'@'localhost'; GRANT ALL PRIVILEGES ON web_laporan.* TO 'laporan_user'@'127.0.0.1'; FLUSH PRIVILEGES;"
     "%LARAGON_MYSQL_BIN%\mysql.exe" -h 127.0.0.1 -P 3306 -u root web_laporan -e "SELECT COUNT(*) FROM users;" >nul 2>&1
     if errorlevel 1 (
-        echo   [*] Database masih kosong. Mengimport schema dan data awal ke Laragon...
+        echo   [*] Database masih kosong. Mengimport schema dasar ke Laragon...
         "%LARAGON_MYSQL_BIN%\mysql.exe" -h 127.0.0.1 -P 3306 -u root web_laporan < "database\railway_01_schema.sql"
         "%LARAGON_MYSQL_BIN%\mysql.exe" -h 127.0.0.1 -P 3306 -u root web_laporan < "database\railway_02_seed.sql"
         pushd "%~dp0backend_py"
         "%PY_CMD%" migrations\complete_schema.py
         "%PY_CMD%" migrations\overhaul_database.py
+        popd
+    )
+    "%LARAGON_MYSQL_BIN%\mysql.exe" -h 127.0.0.1 -P 3306 -u root web_laporan -e "SELECT COUNT(*) FROM master_akun;" >nul 2>&1
+    if errorlevel 1 (
+        echo   [*] Menyinkronkan semua tabel lanjutan, BAS 3795 akun, dan 161 Satker...
+        pushd "%~dp0backend_py"
+        "%PY_CMD%" migrations\setup_full_database.py
         popd
     )
 )

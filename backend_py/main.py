@@ -1,5 +1,7 @@
 import os
-from fastapi import FastAPI
+import traceback
+from fastapi import FastAPI, Request
+from fastapi.responses import JSONResponse
 from fastapi.middleware.cors import CORSMiddleware
 from routers import satker, auth, pencatatan, rekening_koran, dokumen, pimpinan, eselon_1, admin_it, stats, export
 
@@ -68,6 +70,17 @@ def run_startup_migrations():
         migrate_tagihan_dokumen()
     except Exception as e:
         print(f"Startup migration notice (tagihan_dokumen): {e}")
+
+@app.exception_handler(Exception)
+async def global_exception_handler(request: Request, exc: Exception):
+    traceback.print_exc()
+    return JSONResponse(
+        status_code=500,
+        content={
+            "success": False,
+            "message": "Terjadi kesalahan internal server." if is_prod else f"Internal error: {str(exc)}",
+        },
+    )
 
 @app.get("/")
 def read_root():
