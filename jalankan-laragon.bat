@@ -66,7 +66,7 @@ echo.
 :: 4. Inisialisasi Database & Tabel otomatis di MySQL Laragon
 echo [4/6] Mengecek dan menyiapkan database 'web_laporan' di MySQL Laragon...
 if defined LARAGON_MYSQL_BIN (
-    "%LARAGON_MYSQL_BIN%\mysql.exe" -h 127.0.0.1 -P 3306 -u root -e "CREATE DATABASE IF NOT EXISTS web_laporan CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;"
+    "%LARAGON_MYSQL_BIN%\mysql.exe" -h 127.0.0.1 -P 3306 -u root -e "CREATE DATABASE IF NOT EXISTS web_laporan CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci; CREATE USER IF NOT EXISTS 'laporan_user'@'localhost' IDENTIFIED BY '#user223'; CREATE USER IF NOT EXISTS 'laporan_user'@'127.0.0.1' IDENTIFIED BY '#user223'; GRANT ALL PRIVILEGES ON web_laporan.* TO 'laporan_user'@'localhost'; GRANT ALL PRIVILEGES ON web_laporan.* TO 'laporan_user'@'127.0.0.1'; FLUSH PRIVILEGES;"
     "%LARAGON_MYSQL_BIN%\mysql.exe" -h 127.0.0.1 -P 3306 -u root web_laporan -e "SELECT COUNT(*) FROM users;" >nul 2>&1
     if errorlevel 1 (
         echo   [*] Database masih kosong. Mengimport schema dan data awal ke Laragon...
