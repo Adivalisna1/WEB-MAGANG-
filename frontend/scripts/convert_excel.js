@@ -1,9 +1,10 @@
 const XLSX = require('xlsx');
 const fs = require('fs');
+const path = require('path');
 
 try {
   // 1. Baca file lama
-  const fileLama = 'c:/Users/adiva/OneDrive/Dokumen/web magang munculin data lokal/template_bulk_user (1).xlsx';
+  const fileLama = path.resolve(__dirname, '../../template_bulk_user (1).xlsx');
   const workbook = XLSX.readFile(fileLama);
   const sheetName = workbook.SheetNames[0];
   const worksheet = workbook.Sheets[sheetName];

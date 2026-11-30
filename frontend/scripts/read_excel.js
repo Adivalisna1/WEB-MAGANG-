@@ -1,7 +1,8 @@
 const XLSX = require('xlsx');
+const path = require('path');
 
 try {
-  const workbook = XLSX.readFile('c:/Users/adiva/OneDrive/Dokumen/web magang munculin data lokal/template_bulk_user (1).xlsx');
+  const workbook = XLSX.readFile(path.resolve(__dirname, '../../template_bulk_user (1).xlsx'));
   const sheetName = workbook.SheetNames[0];
   const worksheet = workbook.Sheets[sheetName];
   const data = XLSX.utils.sheet_to_json(worksheet, { header: 1 });

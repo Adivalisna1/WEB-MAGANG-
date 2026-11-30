@@ -1,9 +1,10 @@
 import os
 import re
 
+_ROOT_DIR = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 directories = [
-    r'c:\Users\adiva\OneDrive\Dokumen\web magang munculin data lokal\frontend\src',
-    r'c:\Users\adiva\OneDrive\Dokumen\web magang munculin data lokal\backend_py\routers'
+    os.path.join(_ROOT_DIR, 'frontend', 'src'),
+    os.path.join(_ROOT_DIR, 'backend_py', 'routers'),
 ]
 
 def replace_roles(file_path):

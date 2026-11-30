@@ -1,5 +1,5 @@
 @echo off
-title Launcher Web SIP - Mode Laragon [Port 3306]
+title Launcher Web SIP - Mode Laragon / Lokal [Port 3306]
 color 0B
 cd /d "%~dp0"
 
@@ -8,13 +8,25 @@ echo   SISTEM INFORMASI PELAPORAN [SIP] - LARAGON LAUNCHER
 echo ========================================================
 echo.
 
-:: 1. Cari lokasi MySQL Laragon
-set "LARAGON_MYSQL_BIN="
-for /d %%D in ("C:\laragon\bin\mysql\mysql*") do (
-    if exist "%%D\bin\mysqld.exe" set "LARAGON_MYSQL_BIN=%%D\bin"
+:: 0. Pastikan file .env ada (otomatis salin dari .env.example untuk user baru)
+if not exist ".env" (
+    if exist ".env.example" (
+        copy ".env.example" ".env" >nul
+        echo   [OK] File .env dibuat otomatis dari .env.example
+    )
 )
 
-echo [1/6] Mengecek koneksi MySQL Laragon di Port 3306...
+:: 1. Cari lokasi MySQL Laragon di drive C, D, E atau PATH sistem
+set "LARAGON_MYSQL_BIN="
+for %%R in ("C:\laragon" "D:\laragon" "E:\laragon") do (
+    if not defined LARAGON_MYSQL_BIN (
+        for /d %%D in ("%%~R\bin\mysql\mysql*") do (
+            if exist "%%D\bin\mysqld.exe" set "LARAGON_MYSQL_BIN=%%D\bin"
+        )
+    )
+)
+
+echo [1/6] Mengecek koneksi MySQL Lokal di Port 3306...
 netstat -ano | findstr ":3306 " | findstr "LISTENING" >nul 2>&1
 if %errorlevel% equ 0 goto MYSQL_READY
 
@@ -28,10 +40,10 @@ if defined LARAGON_MYSQL_BIN (
 
 color 0C
 echo.
-echo   [X] ERROR: MYSQL LARAGON BELUM MENYALA - PORT 3306 TIDAK AKTIF
+echo   [X] ERROR: MYSQL BELUM MENYALA - PORT 3306 TIDAK AKTIF
 echo   --------------------------------------------------------
 echo   Solusi:
-echo   1. Buka aplikasi Laragon
+echo   1. Buka aplikasi Laragon [atau XAMPP]
 echo   2. Klik tombol "Start All" sampai MySQL berjalan di port 3306
 echo   3. Jalankan ulang file jalankan-laragon.bat ini
 echo.
@@ -39,19 +51,37 @@ pause
 exit /b 1
 
 :MYSQL_READY
-echo   [OK] MySQL Laragon aktif di port 3306.
+echo   [OK] MySQL aktif di port 3306.
 echo.
 
-:: 2. Cek Python / Virtual Environment
+:: 2. Siapkan Python Virtual Environment otomatis di laptop user
 echo [2/6] Menyiapkan environment Python Backend...
 set "PY_CMD=python"
-if exist "backend_py\venv\Scripts\python.exe" set "PY_CMD=%~dp0backend_py\venv\Scripts\python.exe"
-if exist ".venv\Scripts\python.exe" set "PY_CMD=%~dp0.venv\Scripts\python.exe"
+if exist "backend_py\venv\Scripts\python.exe" goto VENV_READY
+if exist ".venv\Scripts\python.exe" (
+    set "PY_CMD=%~dp0.venv\Scripts\python.exe"
+    goto PYTHON_READY
+)
+
+echo   [*] Membuat virtual environment Python baru [backend_py\venv]...
+python -m venv "backend_py\venv"
+if %errorlevel% neq 0 (
+    echo   [!] Gagal membuat venv, mencoba menggunakan Python global...
+    goto PYTHON_READY
+)
+echo   [*] Menginstall package Python dari backend_py\requirements.txt...
+"%~dp0backend_py\venv\Scripts\python.exe" -m pip install --upgrade pip >nul 2>&1
+"%~dp0backend_py\venv\Scripts\python.exe" -m pip install -r "backend_py\requirements.txt"
+
+:VENV_READY
+set "PY_CMD=%~dp0backend_py\venv\Scripts\python.exe"
+
+:PYTHON_READY
 echo   [OK] Menggunakan Python: %PY_CMD%
 echo.
 
 :: 3. Aktifkan LARAGON_MODE=1 agar backend_py/db.py otomatis konek ke 127.0.0.1:3306 user root tanpa password
-echo [3/6] Mengatur koneksi Database ke Laragon MySQL [127.0.0.1:3306]...
+echo [3/6] Mengatur koneksi Database ke MySQL Lokal [127.0.0.1:3306]...
 set "LARAGON_MODE=1"
 set "MYSQL_HOST=127.0.0.1"
 set "MYSQL_PORT=3306"
@@ -63,13 +93,13 @@ set "FRONTEND_URL=http://localhost:3000"
 echo   [OK] Mode Laragon aktif: Host=127.0.0.1, Port=3306, User=root, DB=web_laporan
 echo.
 
-:: 4. Inisialisasi Database & Tabel otomatis di MySQL Laragon
-echo [4/6] Mengecek dan menyiapkan database 'web_laporan' di MySQL Laragon...
+:: 4. Inisialisasi Database, User, & Seluruh Tabel secara otomatis
+echo [4/6] Mengecek dan menyiapkan database 'web_laporan' di MySQL...
 if defined LARAGON_MYSQL_BIN (
     "%LARAGON_MYSQL_BIN%\mysql.exe" -h 127.0.0.1 -P 3306 -u root -e "CREATE DATABASE IF NOT EXISTS web_laporan CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci; CREATE USER IF NOT EXISTS 'laporan_user'@'localhost' IDENTIFIED BY '#user223'; CREATE USER IF NOT EXISTS 'laporan_user'@'127.0.0.1' IDENTIFIED BY '#user223'; GRANT ALL PRIVILEGES ON web_laporan.* TO 'laporan_user'@'localhost'; GRANT ALL PRIVILEGES ON web_laporan.* TO 'laporan_user'@'127.0.0.1'; FLUSH PRIVILEGES;"
     "%LARAGON_MYSQL_BIN%\mysql.exe" -h 127.0.0.1 -P 3306 -u root web_laporan -e "SELECT COUNT(*) FROM users;" >nul 2>&1
     if errorlevel 1 (
-        echo   [*] Database masih kosong. Mengimport schema dasar ke Laragon...
+        echo   [*] Database masih kosong. Mengimport schema dasar ke MySQL...
         "%LARAGON_MYSQL_BIN%\mysql.exe" -h 127.0.0.1 -P 3306 -u root web_laporan < "database\railway_01_schema.sql"
         "%LARAGON_MYSQL_BIN%\mysql.exe" -h 127.0.0.1 -P 3306 -u root web_laporan < "database\railway_02_seed.sql"
         pushd "%~dp0backend_py"
@@ -84,8 +114,17 @@ if defined LARAGON_MYSQL_BIN (
         "%PY_CMD%" migrations\setup_full_database.py
         popd
     )
+    goto DB_READY
 )
-echo   [OK] Database 'web_laporan' di Laragon siap digunakan.
+
+:: Fallback jika mysql.exe tidak ditemukan di folder default Laragon
+"%PY_CMD%" -c "import mysql.connector; c=mysql.connector.connect(host='127.0.0.1',port=3306,user='root',password=''); cur=c.cursor(); cur.execute('CREATE DATABASE IF NOT EXISTS web_laporan CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci'); c.commit(); c.close()"
+pushd "%~dp0backend_py"
+"%PY_CMD%" migrations\setup_full_database.py
+popd
+
+:DB_READY
+echo   [OK] Database 'web_laporan' siap digunakan.
 echo.
 
 :: 5. Cek Node Modules Frontend

@@ -2,7 +2,7 @@ import os
 import re
 import shutil
 
-directory = r'c:\Users\adiva\OneDrive\Dokumen\web magang munculin data lokal\backend_py'
+directory = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 # First, let's rename the file
 old_file = os.path.join(directory, 'routers', 'rekening_koran.py')

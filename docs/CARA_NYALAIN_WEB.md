@@ -9,9 +9,9 @@ Karena web ini sekarang sudah di-bundle menggunakan **Docker**, cara menyalakann
 Gunakan perintah ini jika kamu cuma mau menyalakan web seperti biasa (tidak ada kodingan yang baru diubah):
 
 1. Buka **PowerShell** / **Terminal** / **VSCode**.
-2. Masuk ke folder web lokal kamu:
+2. Masuk ke folder project hasil clone kamu:
    ```bash
-   cd "C:\Users\adiva\OneDrive\Dokumen\web magang munculin data lokal"
+   cd "path/ke/folder/web-sip"
    ```
 3. Jalankan perintah ini:
    ```bash
@@ -29,9 +29,9 @@ Gunakan perintah ini jika kamu cuma mau menyalakan web seperti biasa (tidak ada 
 
 Gunakan perintah ini kalau kamu habis ngedit/ngoprek kodingan (Frontend/Backend) biar Docker merakit ulang (Rebuild) kodingan barunya:
 
-1. Buka PowerShell dan pastikan ada di folder lokal:
+1. Buka PowerShell dan pastikan ada di folder project:
    ```bash
-   cd "C:\Users\adiva\OneDrive\Dokumen\web magang munculin data lokal"
+   cd "path/ke/folder/web-sip"
    ```
 2. Jalankan perintah ini:
    ```bash

@@ -1,6 +1,6 @@
 import os
 
-dir_path = r'c:\Users\adiva\OneDrive\Dokumen\web magang munculin data lokal\backend_py\routers'
+dir_path = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'routers')
 rk_path = os.path.join(dir_path, 'rekening_koran.py')
 pc_path = os.path.join(dir_path, 'pencatatan.py')
 

@@ -1,6 +1,7 @@
 const fs = require('fs');
+const path = require('path');
 
-const filepath = 'C:/Users/adiva/OneDrive/Dokumen/web magang munculin data lokal/frontend/src/app/admin-it/satker/page.tsx';
+const filepath = path.resolve(__dirname, '../src/app/admin-it/satker/page.tsx');
 
 let content = fs.readFileSync(filepath, 'utf8');
 
