@@ -10,12 +10,14 @@ if not env_path.exists():
     env_path = Path(__file__).resolve().parent / ".env"
 load_dotenv(dotenv_path=env_path)
 
+is_laragon = os.getenv("LARAGON_MODE") == "1"
+
 db_config = {
-    "host": os.getenv("MYSQL_HOST", "localhost"),
-    "port": int(os.getenv("MYSQL_PORT", 3307)),
+    "host": "127.0.0.1" if is_laragon else os.getenv("MYSQL_HOST", "localhost"),
+    "port": 3306 if is_laragon else int(os.getenv("MYSQL_PORT", 3307)),
     "database": os.getenv("MYSQL_DATABASE", "web_laporan"),
-    "user": os.getenv("MYSQL_USER", "laporan_user"),
-    "password": os.getenv("MYSQL_PASSWORD", "#user223"),
+    "user": "root" if is_laragon else os.getenv("MYSQL_USER", "laporan_user"),
+    "password": "" if is_laragon else os.getenv("MYSQL_PASSWORD", ""),
     "pool_name": "mypool",
     "pool_size": 5
 }

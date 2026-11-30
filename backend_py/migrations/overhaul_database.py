@@ -18,12 +18,13 @@ dotenv_path = os.path.join(os.path.dirname(__file__), "..", "..", ".env")
 load_dotenv(dotenv_path=dotenv_path)
 
 def get_connection():
+    is_laragon = os.getenv("LARAGON_MODE") == "1"
     return mysql.connector.connect(
-        host=os.getenv("MYSQL_HOST", "localhost"),
-        port=int(os.getenv("MYSQL_PORT", 3307)),
+        host="127.0.0.1" if is_laragon else os.getenv("MYSQL_HOST", "localhost"),
+        port=3306 if is_laragon else int(os.getenv("MYSQL_PORT", 3307)),
         database=os.getenv("MYSQL_DATABASE", "web_laporan"),
         user="root",
-        password=os.getenv("MYSQL_ROOT_PASSWORD", "#admin123")
+        password="" if is_laragon else os.getenv("MYSQL_ROOT_PASSWORD", "")
     )
 
 def run_overhaul():
